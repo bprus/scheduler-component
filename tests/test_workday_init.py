@@ -8,6 +8,7 @@ degrade to the mon-fri weekday mask until the next restart, and run on
 public holidays.
 """
 
+import asyncio
 from types import MethodType, SimpleNamespace
 
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
@@ -21,12 +22,17 @@ def _coordinator(hass):
         hass=hass,
         _workday_tracker=None,
         _workday_timer=None,
+        _workday_cache_lock=asyncio.Lock(),
+        workday_cache={},
     )
     coordinator.async_reset_workday_timer = MethodType(
         SchedulerCoordinator.async_reset_workday_timer, coordinator
     )
     coordinator.async_init_workday_sensor = MethodType(
         SchedulerCoordinator.async_init_workday_sensor, coordinator
+    )
+    coordinator.async_update_workday_cache = MethodType(
+        SchedulerCoordinator.async_update_workday_cache, coordinator
     )
     return coordinator
 

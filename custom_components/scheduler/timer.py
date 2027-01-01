@@ -234,6 +234,16 @@ class TimerHandler:
             @callback
             async def async_workday_updated():
                 """the workday sensor was updated"""
+                now = dt_util.as_local(dt_util.utcnow())
+                if (
+                    self._timer
+                    and not self._timer_is_endpoint
+                    and self._next_trigger is not None
+                    and self._next_trigger <= now
+                    and self.day_in_weekdays(self._next_trigger)
+                ):
+                    # the timer is due and the timeslot still applies: let it finish
+                    return
                 [current_slot, timestamp_end] = self.current_timeslot()
                 [next_slot, timestamp_next] = self.next_timeslot()
                 ts_next = find_closest_from_now([timestamp_end, timestamp_next])
